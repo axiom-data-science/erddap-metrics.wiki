@@ -4,7 +4,7 @@
 [erddap-metrics]          <-- periodically pull metrics --  [Prometheus]                    <-- query -- [Grafana]
 [... other targets ...]   <-- periodically pull metrics /   [gathers and stores metrics]                 [visualize metrics]
 ```
-**TODO make this a diagram**
+**>>TODO make this a diagram<<**
 
 ## Background: Prometheus and Grafana
 
@@ -46,7 +46,7 @@ At this point we try to instrument every new process with prom metrics so we can
 
 ### Grafana
 
-**TODO   what is it? why is it useful?**
+**>>TODO what is it? why is it useful?<<**
 
 ## Set up erddap-metrics
 
@@ -92,13 +92,45 @@ The prom docs are a great resource. In particular, check out:
 * [Installation](https://prometheus.io/docs/prometheus/latest/installation/)
 * [Docker instructions](https://prometheus.io/docs/prometheus/latest/installation/#using-docker)
 
-**TODO add example: sample config file + running in docker**
+To set up a sample prom server, first create a `prometheus.yml` config file:
+
+```yaml
+---
+
+global:
+  # how often to poll targets for metrics
+  scrape_interval:     15s
+
+scrape_configs:
+  # scrape erddap-metrics
+  # notes:
+  #   prom will check the /metrics endpoint by default
+  #   port 80 is the default http port
+  #   so this is equivalent to checking http://erddap-metrics-example.srv.axds.co/metrics
+  - job_name: erddap-metrics
+    static_configs:
+      - targets: ['erddap-metrics-example.srv.axds.co:80']
+```
+
+Then run with:
+```
+docker run \
+    -p 9090:9090 \
+    -v $(pwd)/prometheus.yml:/etc/prometheus/prometheus.yml \
+    prom/prometheus
+```
+
+Then you can go to http://localhost:9090 to see the running server.
+
+There is a **working example** running at https://erddap-metrics-prom-example.srv.axds.co/
+
+**>>TODO add screenshot<<**
 
 ## Set up Grafana
 
-**TODO: link to docs**
+**>>TODO: link to docs<<**
 
-**TODO add example running in docker**
+**>>TODO add example running in docker<<**
 
 ## More Resources
 

@@ -14,12 +14,11 @@ From the docs:
 
 > Prometheus is a monitoring platform that collects metrics from monitored targets by scraping metrics HTTP endpoints on these targets
 
-Let's break this down:
+**Let's break this down:**
 
 > Prometheus is a monitoring platform
 
-Prometheus is a tool for monitoring existing systems.
-Since it stores a history of metrics, you can see trends over time.
+Prometheus is a tool for monitoring existing systems. Since it stores a history of metrics, you can see trends over time.
 There are existing "plugins" (exporters) that let you monitor just about anything, from a linux server to a Postgres database.
 And if it doesn't exist you can write your own--like `erddap-metrics`.
 
@@ -33,9 +32,10 @@ You can set up these targets, and how often to poll them, in the prom configurat
 
 In other words, the Prometheus server doesn't need to know anything about its target except for the HTTP endpoint to hit.
 This means the prom server and its targets can exist on completely different networks, run on different OSes, etc -- it doesn't matter so long as it can access the endpoint.
-For example, even if your existing systems are running in-house, you could set up your prom and grafana servers (and thus your alerts) in the cloud and increase reliability for your monitoring.
 
-Why use it?
+For example, even if your existing systems are running in-house, you could set up your prom and grafana servers (and thus your alerts) in the cloud to increase reliability for your monitoring.
+
+**Why use it?**
 
 * Open source, well-supported, active development, robust ecosystem
 * Powerful query language enables rollup metrics like `rate`, `min`, `max`, etc
@@ -52,7 +52,37 @@ At this point we try to instrument every new process with prom metrics so we can
 
 See the [README](https://github.com/axiom-data-science/erddap-metrics) for instructions.
 
-**TODO add link to running instance as an example**
+There is a **working example** running at https://erddap-metrics-example.srv.axds.co/metrics
+
+As you can see, this is a simple text result, with one metric on each line.
+
+Here are some example metrics:
+
+```
+# HELP erddap_server_status ERDDAP Server status. [1=UP, 0=DOWN]
+# TYPE erddap_server_status gauge
+erddap_server_status{region="standards"} 1.0
+erddap_server_status{region="sensormap"} 1.0
+erddap_server_status{region="aoos"} 1.0
+erddap_server_status{region="cencoos"} 1.0
+erddap_server_status{region="secoora"} 1.0
+
+# HELP erddap_server_num_datasets Total number of datasets on this server (nTotalDatasets)
+# TYPE erddap_server_num_datasets gauge
+erddap_server_num_datasets{region="standards"} 4.0
+erddap_server_num_datasets{region="sensormap"} 38161.0
+erddap_server_num_datasets{region="aoos"} 2739.0
+erddap_server_num_datasets{region="cencoos"} 1284.0
+erddap_server_num_datasets{region="secoora"} 1612.0
+```
+
+And explanation:
+```
+erddap_server_status{region="standards"} 1.0
+^ metric name        ^ metric label(s)   ^ metric value
+```
+
+Let's set up Prometheus to scrape this endpoint periodically, and store the results.
 
 ## Set up Prometheus
 
